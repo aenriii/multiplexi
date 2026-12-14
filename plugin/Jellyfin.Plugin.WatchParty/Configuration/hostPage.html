@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Watch Party</title>
+</head>
+<body>
+    <div id="WatchPartyHostPage" data-role="page" class="page type-interior" data-title="Watch Party">
+        <style>
+            #WatchPartyHostPage .wp { max-width: 70em; margin: 0 auto; padding: 1em 1em 4em; }
+            #WatchPartyHostPage .wp-row { display: flex; gap: .6em; align-items: center; flex-wrap: wrap; margin: .5em 0; }
+            #WatchPartyHostPage .wp-card { background: rgba(255,255,255,.05); border-radius: .5em; padding: 1em; margin: 1em 0; }
+            #WatchPartyHostPage h2 { margin: 0 0 .5em; }
+            #WatchPartyHostPage h3 { margin: 0 0 .5em; font-size: 1.05em; opacity: .85; }
+            #WatchPartyHostPage input, #WatchPartyHostPage select { background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: .3em; padding: .4em .5em; font: inherit; }
+            #WatchPartyHostPage input[type=number] { width: 4.5em; }
+            #WatchPartyHostPage button { background: rgba(255,255,255,.1); color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: .3em; padding: .4em .8em; cursor: pointer; font: inherit; }
+            #WatchPartyHostPage button.wp-primary { background: #00a4dc; border-color: #00a4dc; color: #fff; }
+            #WatchPartyHostPage button.wp-danger { background: #a33; border-color: #a33; color: #fff; }
+            #WatchPartyHostPage button:disabled { opacity: .4; cursor: default; }
+            #WatchPartyHostPage .wp-link { flex: 1; min-width: 20em; font-family: monospace; }
+            #WatchPartyHostPage .wp-muted { opacity: .65; font-size: .9em; }
+            #WatchPartyHostPage .wp-error { color: #f88; }
+            #WatchPartyHostPage .wp-list { list-style: none; padding: 0; margin: 0; }
+            #WatchPartyHostPage .wp-list li { display: flex; gap: .6em; align-items: center; padding: .35em 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+            #WatchPartyHostPage .wp-list .wp-grow { flex: 1; min-width: 0; }
+            #WatchPartyHostPage .wp-bar { height: .35em; background: rgba(255,255,255,.1); border-radius: 1em; overflow: hidden; margin-top: .25em; }
+            #WatchPartyHostPage .wp-bar > div { height: 100%; background: #00a4dc; }
+            #WatchPartyHostPage .wp-state { font-size: .8em; padding: .1em .5em; border-radius: 1em; background: rgba(255,255,255,.1); white-space: nowrap; }
+            #WatchPartyHostPage .wp-state.done { background: #2e7d32; }
+            #WatchPartyHostPage .wp-state.running { background: #00a4dc; }
+            #WatchPartyHostPage .wp-state.failed, #WatchPartyHostPage .wp-state.blocked { background: #a33; }
+            #WatchPartyHostPage .wp-current { color: #00a4dc; font-weight: bold; }
+        </style>
+        <div data-role="content">
+            <div class="content-primary wp">
+                <h2>Watch Party</h2>
+                <p class="wp-error" id="wpError" hidden></p>
+
+                <div class="wp-card" id="wpPick">
+                    <div class="wp-row">
+                        <label for="wpParty">Party</label>
+                        <select id="wpParty"></select>
+                        <span class="wp-muted">or start a new one:</span>
+                        <label for="wpHours">lasting</label>
+                        <input type="number" id="wpHours" min="0.5" max="48" step="0.5" value="4">
+                        <span>hours</span>
+                        <label><input type="checkbox" id="wpAuto" checked> auto-advance</label>
+                        <button class="wp-primary" id="wpCreate">Create party</button>
+                    </div>
+                </div>
+
+                <div id="wpParty1" hidden>
+                    <div class="wp-card">
+                        <h3>Join link</h3>
+                        <div class="wp-row">
+                            <input class="wp-link" id="wpLink" readonly>
+                            <button id="wpCopy">Copy</button>
+                        </div>
+                        <p class="wp-muted">Anyone with this link can watch and control playback until the party ends. Share it only in your group chat.</p>
+                        <div class="wp-row wp-muted" id="wpUsage"></div>
+                    </div>
+
+                    <div class="wp-card">
+                        <h3>Add to the queue</h3>
+                        <div class="wp-row">
+                            <input type="search" id="wpSearch" placeholder="Search movies and shows" style="flex:1;min-width:16em">
+                            <label for="wpAudio">audio</label>
+                            <input id="wpAudio" placeholder="jpn" size="4" maxlength="3">
+                            <label for="wpSubs">subtitles</label>
+                            <input id="wpSubs" placeholder="eng, spa" size="8">
+                            <label for="wpMode">mode</label>
+                            <select id="wpMode">
+                                <option value="auto">auto</option>
+                                <option value="copy">copy</option>
+                                <option value="audio">audio only</option>
+                                <option value="transcode">transcode</option>
+                            </select>
+                            <label for="wpBurn">burn subtitle #</label>
+                            <input type="number" id="wpBurn" min="0" placeholder="–">
+                        </div>
+                        <div id="wpBack" class="wp-row" hidden><button id="wpBackBtn">← back to results</button><strong id="wpSeriesName"></strong></div>
+                        <ul class="wp-list" id="wpResults"></ul>
+                    </div>
+
+                    <div class="wp-card">
+                        <h3>Queue</h3>
+                        <ul class="wp-list" id="wpQueue"></ul>
+                        <p class="wp-muted" id="wpQueueEmpty">Nothing queued yet.</p>
+                    </div>
+
+                    <div class="wp-row">
+                        <button class="wp-danger" id="wpEnd">End party</button>
+                        <span class="wp-muted">Ends it for everyone, deletes everything on the relay and forgets the key.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var page = document.querySelector('#WatchPartyHostPage');
+                var $ = function (sel) { return page.querySelector(sel); };
+                var state = { pid: null, timer: null, results: [], party: null };
+
+                function api(method, path, body) {
+                    var base = ApiClient.serverAddress().replace(/\/$/, '');
+                    var headers = { 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' };
+                    if (body !== undefined) headers['Content-Type'] = 'application/json';
+                    return fetch(base + '/' + path, { method: method, headers: headers, body: body === undefined ? undefined : JSON.stringify(body) })
+                        .then(function (res) {
+                            if (res.status === 204) return null;
+                            return res.json().catch(function () { return null; }).then(function (data) {
+                                if (!res.ok) throw new Error((data && (data.detail || data.title)) || ('HTTP ' + res.status));
+                                return data;
+                            });
+                        });
+                }
+
+                function showError(err) {
+                    var el = $('#wpError');
+                    el.hidden = !err;
+                    el.textContent = err ? String(err.message || err) : '';
+                }
+
+                function el(tag, props, children) {
+                    var e = document.createElement(tag);
+                    Object.keys(props || {}).forEach(function (k) {
+                        if (k === 'class') e.className = props[k];
+                        else if (k === 'text') e.textContent = props[k];
+                        else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), props[k]);
+                        else e.setAttribute(k, props[k]);
+                    });
+                    (children || []).forEach(function (c) { if (c) e.appendChild(c); });
+                    return e;
+                }
+
+                function fmtTime(s) {
+                    s = Math.max(0, Math.floor(s || 0));
+                    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+                    var mm = (h && m < 10 ? '0' : '') + m, ss = (sec < 10 ? '0' : '') + sec;
+                    return (h ? h + ':' : '') + mm + ':' + ss;
+                }
+
+                function fmtGb(b) { return (b / 1e9).toFixed(2) + ' GB'; }
+
+                // --- parties -------------------------------------------------------------------
+                function loadParties(select) {
+                    return api('GET', 'WatchParty').then(function (parties) {
+                        var sel = $('#wpParty');
+                        sel.textContent = '';
+                        sel.appendChild(el('option', { value: '', text: parties.length ? 'choose…' : 'no active parties' }));
+                        parties.forEach(function (p) {
+                            sel.appendChild(el('option', { value: p.pid, text: partyText(p.pid, p.items, p.ends_at) }));
+                        });
+                        var pick = select || (parties.some(function (p) { return p.pid === state.pid; }) ? state.pid : (parties[0] && parties[0].pid));
+                        sel.value = pick || '';
+                        choose(pick || null);
+                    });
+                }
+
+                function partyText(pid, count, endsAt) {
+                    var ends = new Date(endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    return pid.slice(0, 10) + '… · ' + count + (count === 1 ? ' item' : ' items') + ' · ends ' + ends;
+                }
+
+                function choose(pid) {
+                    state.pid = pid;
+                    $('#wpParty1').hidden = !pid;
+                    clearInterval(state.timer);
+                    if (pid) {
+                        refresh();
+                        state.timer = setInterval(refresh, 3000);
+                    }
+                }
+
+                function refresh() {
+                    var pid = state.pid;
+                    if (!pid) return;
+                    api('GET', 'WatchParty/' + pid).then(function (p) {
+                        if (pid !== state.pid) return;
+                        state.party = p;
+                        var opt = $('#wpParty').querySelector('option[value="' + pid + '"]');
+                        if (opt) opt.textContent = partyText(pid, p.items.length, p.ends_at);
+                        if ($('#wpLink').value !== p.join_url) $('#wpLink').value = p.join_url || '';
+                        var usage = $('#wpUsage');
+                        usage.textContent = p.relay
+                            ? 'Relay storage: ' + fmtGb(p.relay.bytes_used) + ' of ' + fmtGb(p.relay.max_bytes) + ' · ends ' + new Date(p.ends_at).toLocaleString()
+                            : 'Relay unreachable: ' + (p.relay_error || 'unknown error');
+                        renderQueue(p);
+                    }).catch(function (e) {
+                        if (/no such party/.test(e.message)) loadParties(); else showError(e);
+                    });
+                }
+
+                function renderQueue(p) {
+                    var list = $('#wpQueue');
+                    list.textContent = '';
+                    $('#wpQueueEmpty').hidden = p.items.length > 0;
+                    var current = p.relay && p.relay.current_iid;
+                    p.items.forEach(function (it, n) {
+                        var pct = it.complete ? 100 : Math.min(100, 100 * it.buffered_to / it.duration_s);
+                        var info = [it.mode, it.audio_lang ? 'audio ' + it.audio_lang : null, it.subs.length ? 'subs ' + it.subs.join(', ') : null,
+                            it.complete ? 'uploaded' : (it.buffered_to > 0 ? fmtTime(it.buffered_to) + ' of ' + fmtTime(it.duration_s) : fmtTime(it.duration_s))]
+                            .filter(Boolean).join(' · ');
+                        list.appendChild(el('li', { 'data-iid': it.iid }, [
+                            el('span', { class: 'wp-current', text: it.iid === current ? '▶' : '', title: it.iid === current ? 'playing now' : '' }),
+                            el('div', { class: 'wp-grow' }, [
+                                el('div', { text: (it.group ? it.group + ' — ' : '') + it.label, class: it.iid === current ? 'wp-current' : '' }),
+                                el('div', { class: 'wp-muted', text: info + (it.error ? ' · ' + it.error : '') }),
+                                el('div', { class: 'wp-bar' }, [el('div', { style: 'width:' + pct.toFixed(1) + '%' })]),
+                            ]),
+                            el('span', { class: 'wp-state ' + it.state, text: it.state }),
+                            el('button', { text: '↑', title: 'move up', 'aria-label': 'move up', onclick: function () { move(n, -1); } }),
+                            el('button', { text: '↓', title: 'move down', 'aria-label': 'move down', onclick: function () { move(n, 1); } }),
+                            el('button', { text: '✕', title: 'remove', 'aria-label': 'remove', onclick: function () { remove(it.iid); } }),
+                        ]));
+                        if (n === 0) list.lastChild.querySelector('[aria-label="move up"]').disabled = true;
+                        if (n === p.items.length - 1) list.lastChild.querySelector('[aria-label="move down"]').disabled = true;
+                    });
+                }
+
+                function move(n, by) {
+                    var iids = state.party.items.map(function (i) { return i.iid; });
+                    var m = n + by;
+                    if (m < 0 || m >= iids.length) return;
+                    var t = iids[n]; iids[n] = iids[m]; iids[m] = t;
+                    api('PUT', 'WatchParty/' + state.pid + '/Queue', { iids: iids }).then(refresh, showError);
+                }
+
+                function remove(iid) {
+                    api('DELETE', 'WatchParty/' + state.pid + '/Queue/' + iid).then(refresh, showError);
+                }
+
+                // --- adding ------------------------------------------------------------------------
+                function options() {
+                    var subs = $('#wpSubs').value.split(/[\s,]+/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+                    var burn = $('#wpBurn').value;
+                    var o = { audio_lang: $('#wpAudio').value.trim().toLowerCase() || null, sub_langs: subs, mode: $('#wpMode').value };
+                    if (burn !== '') o.burn_sub_index = Number(burn);
+                    return o;
+                }
+
+                function add(items, button) {
+                    var body = options();
+                    body.items = items;
+                    if (button) button.disabled = true;
+                    showError(null);
+                    return api('POST', 'WatchParty/' + state.pid + '/Queue', body).then(function (r) {
+                        if (button) { button.textContent = 'added ' + r.iids.length; setTimeout(function () { button.textContent = 'Add'; button.disabled = false; }, 1500); }
+                        refresh();
+                    }, function (e) { if (button) button.disabled = false; showError(e); });
+                }
+
+                function addRow(item, sub, extra) {
+                    var nextBox = item.Type === 'Episode' ? el('input', { type: 'number', min: '0', max: '50', value: '0', title: 'also add the next N episodes', 'aria-label': 'then next' }) : null;
+                    var btn = el('button', { class: 'wp-primary', text: 'Add' });
+                    btn.addEventListener('click', function () {
+                        var entry = { item_id: item.Id };
+                        if (nextBox && Number(nextBox.value) > 0) entry.then_next = Number(nextBox.value);
+                        add([entry], btn);
+                    });
+                    return el('li', { 'data-id': item.Id }, [
+                        el('div', { class: 'wp-grow' }, [el('div', { text: item._label || item.Name }), sub ? el('div', { class: 'wp-muted', text: sub }) : null]),
+                        nextBox ? el('span', { class: 'wp-muted', text: '+ next' }) : null,
+                        nextBox,
+                        extra || null,
+                        btn,
+                    ]);
+                }
+
+                function epCode(e) {
+                    return 'S' + String(e.ParentIndexNumber || 0).padStart(2, '0') + 'E' + String(e.IndexNumber || 0).padStart(2, '0');
+                }
+
+                function search() {
+                    var q = $('#wpSearch').value.trim();
+                    $('#wpBack').hidden = true;
+                    var list = $('#wpResults');
+                    if (!q) { list.textContent = ''; return; }
+                    var userId = ApiClient.getCurrentUserId();
+                    api('GET', 'Items?userId=' + userId + '&recursive=true&limit=30&searchTerm=' + encodeURIComponent(q) + '&includeItemTypes=Movie,Series,Episode&fields=ProductionYear')
+                        .then(function (r) {
+                            if ($('#wpSearch').value.trim() !== q) return;
+                            list.textContent = '';
+                            (r.Items || []).forEach(function (it) {
+                                if (it.Type === 'Series') {
+                                    var open = el('button', { text: 'Episodes…' });
+                                    open.addEventListener('click', function () { browse(it); });
+                                    list.appendChild(el('li', { 'data-id': it.Id }, [el('div', { class: 'wp-grow' }, [el('div', { text: it.Name }), el('div', { class: 'wp-muted', text: 'series' })]), open]));
+                                } else if (it.Type === 'Episode') {
+                                    it._label = (it.SeriesName ? it.SeriesName + ' ' : '') + epCode(it) + ' · ' + it.Name;
+                                    list.appendChild(addRow(it, 'episode'));
+                                } else {
+                                    it._label = it.Name + (it.ProductionYear && it.Name.indexOf('(' + it.ProductionYear + ')') < 0 ? ' (' + it.ProductionYear + ')' : '');
+                                    list.appendChild(addRow(it, 'movie'));
+                                }
+                            });
+                            if (!r.Items || !r.Items.length) list.appendChild(el('li', { class: 'wp-muted', text: 'No matches.' }));
+                        }, showError);
+                }
+
+                function browse(series) {
+                    var userId = ApiClient.getCurrentUserId();
+                    $('#wpBack').hidden = false;
+                    $('#wpSeriesName').textContent = series.Name;
+                    var list = $('#wpResults');
+                    list.textContent = '';
+                    Promise.all([
+                        api('GET', 'Shows/' + series.Id + '/Seasons?userId=' + userId),
+                        api('GET', 'Shows/' + series.Id + '/Episodes?userId=' + userId + '&fields=Path'),
+                    ]).then(function (r) {
+                        var seasons = r[0].Items || [], eps = r[1].Items || [];
+                        seasons.forEach(function (s) {
+                            s._label = s.Name;
+                            list.appendChild(addRow(s, 'whole season'));
+                            eps.filter(function (e) { return e.SeasonId === s.Id; }).forEach(function (e) {
+                                e._label = epCode(e) + ' · ' + e.Name;
+                                var row = addRow(e, e.LocationType === 'Virtual' ? 'missing (skipped)' : null);
+                                row.style.paddingLeft = '1.5em';
+                                list.appendChild(row);
+                            });
+                        });
+                    }, showError);
+                }
+
+                // --- wiring ----------------------------------------------------------------------
+                var searchTimer;
+                $('#wpSearch').addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(search, 300); });
+                $('#wpBackBtn').addEventListener('click', search);
+                $('#wpParty').addEventListener('change', function () { showError(null); choose(this.value || null); });
+                $('#wpCreate').addEventListener('click', function () {
+                    var hours = Number($('#wpHours').value) || 4;
+                    showError(null);
+                    api('POST', 'WatchParty', { ends_at: Date.now() + Math.round(hours * 3600000), autoadvance: $('#wpAuto').checked })
+                        .then(function (r) { return loadParties(r.pid); }, showError);
+                });
+                $('#wpCopy').addEventListener('click', function () {
+                    var input = $('#wpLink'), btn = this;
+                    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); };
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(input.value).then(done, function () { input.select(); document.execCommand('copy'); done(); });
+                    } else {
+                        // Plain-http dashboards (e.g. over the tailnet) have no clipboard API.
+                        input.select();
+                        document.execCommand('copy');
+                        done();
+                    }
+                });
+                $('#wpEnd').addEventListener('click', function () {
+                    if (!state.pid || !confirm('End this party for everyone? Everything on the relay is deleted.')) return;
+                    api('POST', 'WatchParty/' + state.pid + '/End').then(function () { state.pid = null; return loadParties(); }, showError);
+                });
+
+                page.addEventListener('pageshow', function () { showError(null); loadParties(); });
+                page.addEventListener('pagehide', function () { clearInterval(state.timer); });
+            })();
+        </script>
+    </div>
+</body>
+</html>

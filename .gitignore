@@ -1,0 +1,10 @@
+.dev.vars
+node_modules/
+bin/
+obj/
+__pycache__/
+.pytest_cache/
+.wrangler/
+web/dist/
+web/spike/out/
+result*

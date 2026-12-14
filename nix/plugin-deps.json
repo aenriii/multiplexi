@@ -1,0 +1,97 @@
+[
+  {
+    "pname": "Diacritics",
+    "version": "4.1.8",
+    "hash": "sha256-LysXZEoee1Ju3HGivfV4TvdFYzTY+f0cu/IU/FpOnzc="
+  },
+  {
+    "pname": "ICU4N",
+    "version": "60.1.0-alpha.356",
+    "hash": "sha256-1QyOgO7pNMeoEgBtl6o8IG4o91wD2hFUgRI0jM0ltxY="
+  },
+  {
+    "pname": "ICU4N.Transliterator",
+    "version": "60.1.0-alpha.356",
+    "hash": "sha256-RLNwQNVqNz8Omfb/mC/rzQWVq8c7uCnNdG2qi4xJmds="
+  },
+  {
+    "pname": "J2N",
+    "version": "2.0.0",
+    "hash": "sha256-YvtIWErlm2O49hg3lIRm5Ha8/owkQkfMudzuldC3EhA="
+  },
+  {
+    "pname": "Jellyfin.Common",
+    "version": "12.2.0",
+    "hash": "sha256-BfvmqniR0F8p1jhDHMiUsQtC3+i5HVdE/mrolKt5SXQ="
+  },
+  {
+    "pname": "Jellyfin.Controller",
+    "version": "12.2.0",
+    "hash": "sha256-bafvODHEpFg6tPRpMMcOxe/5jSx1ABOVBkO/8yay3FU="
+  },
+  {
+    "pname": "Jellyfin.Data",
+    "version": "12.2.0",
+    "hash": "sha256-opOgCVarVNLXkaC1gUMfQCoMfLRWl8GfHymwTpN7RZA="
+  },
+  {
+    "pname": "Jellyfin.Database.Implementations",
+    "version": "12.2.0",
+    "hash": "sha256-NdosoMv2HYtM6Hx9wX+VAL3UZBiOgjVmEJKrN5SpUKw="
+  },
+  {
+    "pname": "Jellyfin.Extensions",
+    "version": "12.2.0",
+    "hash": "sha256-0kida1y1qfLxj9CC2G0+C7BES/7EuhIHLvJA1H8x0Ac="
+  },
+  {
+    "pname": "Jellyfin.MediaEncoding.Keyframes",
+    "version": "12.2.0",
+    "hash": "sha256-yvI0VYOAHWHFQCBPOjZHDc5QQvFFxxEiAPbbtdQoO30="
+  },
+  {
+    "pname": "Jellyfin.Model",
+    "version": "12.2.0",
+    "hash": "sha256-seQ/T6X5oyetSic30yf7uRPQz694rud61nJH2L59zmg="
+  },
+  {
+    "pname": "Jellyfin.Naming",
+    "version": "12.2.0",
+    "hash": "sha256-+y6a6Wr3bMfjuVfrmKEPSb5F3x1o5wz/YYy3y3aG220="
+  },
+  {
+    "pname": "Microsoft.EntityFrameworkCore",
+    "version": "10.0.11",
+    "hash": "sha256-j+DNpi5fd077QGMKu09LKD3fV5qWmswsuypp+s5gH/0="
+  },
+  {
+    "pname": "Microsoft.EntityFrameworkCore.Abstractions",
+    "version": "10.0.11",
+    "hash": "sha256-F4Cp4dWQx3MXPu2MKaWI8H7JIoTP8J8gTfgex3N6QTU="
+  },
+  {
+    "pname": "Microsoft.EntityFrameworkCore.Analyzers",
+    "version": "10.0.11",
+    "hash": "sha256-WX2Z7E3wYXDfQ032C33ebQpbfD8WbuFbL/yU8XBEw7c="
+  },
+  {
+    "pname": "Microsoft.EntityFrameworkCore.Relational",
+    "version": "10.0.11",
+    "hash": "sha256-aMfOqNSXcSk9yJnzWig0+Zk8pBl2/Z9Fw6GxmfTlsMM="
+  },
+  {
+    "pname": "NEbml",
+    "version": "1.1.0.5",
+    "hash": "sha256-MrQLekP6z5y6rfqnCbLefkYv4Fm8di4HqZ/AiYTzBQ4="
+  },
+  {
+    "pname": "Polly",
+    "version": "8.7.0",
+    "hash": "sha256-iMNusWW+4nuIvkNLUaoru23Roe9vpC140TOIHbLvewE="
+  },
+  {
+    "pname": "Polly.Core",
+    "version": "8.7.0",
+    "hash": "sha256-1AT4Xym9hn2Awgul9WErwXk2bBPN58P9XfRExrIPItg="
+  }
+]

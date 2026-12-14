@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Watch Party</title>
+</head>
+<body>
+    <div id="WatchPartySettingsPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="WatchPartySettingsForm">
+                    <h2>Watch Party</h2>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="url" id="RelayUrl" label="Relay URL" placeholder="https://party.aenri.cc" />
+                        <div class="fieldDescription">Where the Cloudflare relay runs. <code>WATCHPARTY_RELAY_URL</code> in Jellyfin's environment overrides this.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="password" id="HostApiKey" label="Host API key" autocomplete="off" />
+                        <div class="fieldDescription">The relay's HOST_API_KEY secret. A file named by <code>WATCHPARTY_HOST_API_KEY_FILE</code>, or a systemd credential named <code>watchparty-host-api-key</code>, overrides this.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="UploadBudgetMbps" label="Upload budget (Mb/s)" min="1" step="1" />
+                        <div class="fieldDescription">Sources above 80% of this are transcoded.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="PrefireReadrate" label="Prefire read rate (× realtime)" min="1" step="0.5" />
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="PrefireAhead" label="Prefire ahead (items)" min="0" max="10" step="1" />
+                        <div class="fieldDescription">Items past the current one that may be uploaded at once.</div>
+                    </div>
+                    <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var pluginId = '5f0f7160-c54e-4c61-818a-d788d4b836c6';
+                var fields = ['RelayUrl', 'HostApiKey', 'UploadBudgetMbps', 'PrefireReadrate', 'PrefireAhead'];
+                var numeric = { UploadBudgetMbps: true, PrefireReadrate: true, PrefireAhead: true };
+                var page = document.querySelector('#WatchPartySettingsPage');
+                page.addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        fields.forEach(function (f) { page.querySelector('#' + f).value = config[f]; });
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+                page.querySelector('#WatchPartySettingsForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        fields.forEach(function (f) {
+                            var v = page.querySelector('#' + f).value;
+                            config[f] = numeric[f] ? Number(v) : v.trim();
+                        });
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

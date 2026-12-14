@@ -1,0 +1,19 @@
+{
+  "$schema": "worker/node_modules/wrangler/config-schema.json",
+  "name": "watchparty",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-10-01",
+  // Custom domain; must be on the Cloudflare account before deploying (milestone 7).
+  "routes": [{ "pattern": "party.aenri.cc", "custom_domain": true }],
+  "assets": {
+    "directory": "web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // API requests must never be answered with index.html.
+    "run_worker_first": ["/v1/*"]
+  },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "watchparty" }],
+  "durable_objects": { "bindings": [{ "name": "PARTY", "class_name": "Party" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Party"] }],
+  "observability": { "enabled": false }
+}
